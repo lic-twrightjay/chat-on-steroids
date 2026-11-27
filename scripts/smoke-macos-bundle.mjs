@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { MONTEREY_MINIMUM } from './packaging-versions.mjs';
 import {
   assertCompatibleMacOSDeploymentTargets,
   assertNoTrustBearingMacCodeSignature,
@@ -49,7 +50,7 @@ const expectedPlist = {
   CFBundleShortVersionString: packageVersion,
   CFBundleVersion: packageVersion,
   LSApplicationCategoryType: 'public.app-category.developer-tools',
-  LSMinimumSystemVersion: '13.0',
+  LSMinimumSystemVersion: arch === 'x64' ? MONTEREY_MINIMUM : '13.0',
   NSScreenCaptureUsageDescription:
     'Chat On Steroids captures a display or window only when the enabled Desktop connector asks to observe it.',
   NSLocalNetworkUsageDescription:

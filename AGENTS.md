@@ -7107,6 +7107,12 @@ requires `docs/release-notes/vX.Y.Z.md`, rechecks versions/privacy/hashes and re
 release. A tag alone does not build/publish. An unpublished candidate can be built separately,
 but do not mix artifacts from another ref/run into a release.
 
+On the `codex/monterey-intel` branch, pushes build the `macos-intel` candidate on
+`macos-15-intel`. Electron is pinned to 43.8.13. The Intel Mac package uses the 12.7.6
+deployment floor and the verified v0.0.12 tunnel distribution. The installer, nested Mach-O
+audit and GUI smoke use the usual release pipeline. Monterey startup and end-to-end connection
+require a separate run on Intel macOS 12.7.6.
+
 What's New (#1172) shows a version's highlights once after a real update. `ui.lastSeenVersion`
 is the version this install last started as. Only the main process records it: on a fresh install
 when the config file is missing, and through `ui:whatsNewSeen`, which can only record

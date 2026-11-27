@@ -1,6 +1,8 @@
 name: Release candidate
 
 on:
+  push:
+    branches: [codex/monterey-intel]
   workflow_call:
     inputs:
       platforms:
@@ -12,7 +14,7 @@ on:
       platforms:
         description: Which targets to package
         type: choice
-        options: [all, common]
+        options: [all, common, macos-intel]
         default: all
 
 permissions:
@@ -35,7 +37,7 @@ jobs:
       - name: Choose the packaged targets
         id: plan
         env:
-          PLATFORMS: ${{ inputs.platforms || 'all' }}
+          PLATFORMS: ${{ inputs.platforms || 'macos-intel' }}
         run: node scripts/release-targets.mjs "$PLATFORMS"
 
   sources:

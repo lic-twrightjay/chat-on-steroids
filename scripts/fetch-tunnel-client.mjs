@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs';
 import { chmod, cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TUNNEL_CLIENT } from './packaging-versions.mjs';
+import { tunnelClientFor } from './packaging-versions.mjs';
 import { parseTarget, PLATFORM_INFO } from './packaging-targets.mjs';
 import { fetchWithRetry } from './fetch-retry.mjs';
 
@@ -47,10 +47,9 @@ async function flattenSingleDirectory(outDir) {
 
 async function main() {
   const { platform, arch } = parseTarget();
-  const target = TUNNEL_CLIENT.targets[platform]?.[arch];
-  if (!target) throw new Error(`No tunnel-client pin for ${platform}-${arch}`);
+  const target = tunnelClientFor(platform, arch);
 
-  const tag = TUNNEL_CLIENT.version;
+  const tag = target.version;
   const upstreamOs = PLATFORM_INFO[platform].upstreamOs;
   const assetName = `tunnel-client-${tag}-${upstreamOs}-${target.upstreamArch}.zip`;
   const outDir = path.join(stagingRoot, platform, arch);

@@ -126,14 +126,14 @@ describe('cross-platform packaging targets', () => {
     ]) expect(pkg.scripts[script]).toBeTypeOf('string');
   });
 
-  it('pins Electron 44.3.0 exactly and proves packaged runners use those runtime bytes', () => {
+  it('pins Monterey-compatible Electron and proves packaged runners use those runtime bytes', () => {
     const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
     const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
     const smoke = readFileSync(path.join(root, 'scripts', 'smoke-packaged-runtime.mjs'), 'utf8');
 
-    expect(pkg.devDependencies.electron).toBe('44.3.0');
-    expect(lock.packages?.['']?.devDependencies?.electron).toBe('44.3.0');
-    expect(lock.packages?.['node_modules/electron']?.version).toBe('44.3.0');
+    expect(pkg.devDependencies.electron).toBe('43.8.13');
+    expect(lock.packages?.['']?.devDependencies?.electron).toBe(pkg.devDependencies.electron);
+    expect(lock.packages?.['node_modules/electron']?.version).toBe(pkg.devDependencies.electron);
     expect(smoke).toContain('const expectedElectronVersion = sourcePackage.devDependencies?.electron;');
     expect(smoke).toContain('electron: process.versions.electron');
     expect(smoke).toContain('runtime.electron !== expectedElectronVersion');
@@ -190,6 +190,9 @@ describe('cross-platform packaging targets', () => {
       'Chat-On-Steroids-macOS-arm64.zip', 'Chat-On-Steroids-Linux-x64.AppImage', 'Chat-On-Steroids-Linux-x64.deb',
       'Chat-On-Steroids-Extension.zip', 'Chat-On-Steroids-Native-Sources.tar.gz']);
     expect(() => releaseTargets('some')).toThrow();
+    expect(releaseTargets('macos-intel').include.map((target: { runner: string }) => target.runner)).toEqual(['macos-15-intel']);
+    expect(packagingVersions.tunnelClientFor('darwin', 'x64').version).toBe('v0.0.12');
+    expect(packagingVersions.tunnelClientFor('darwin', 'arm64').version).toBe(TUNNEL_CLIENT.version);
     const canary = yamlFile('.github/workflows/canary.yml');
     expect(canary.jobs.candidate.with).toEqual({ platforms: 'common' });
     // Built after every app-relevant push to main, and a running canary is never cancelled
@@ -329,6 +332,8 @@ describe('cross-platform packaging targets', () => {
   it('assembles every platform artifact in the reusable release workflow', () => {
     const workflow = readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
     const parsed = yamlFile('.github/workflows/release.yml');
+    expect(parsed.on.push.branches).toEqual(['codex/monterey-intel']);
+    expect(parsed.jobs.plan.steps.at(-1).env.PLATFORMS).toBe("${{ inputs.platforms || 'macos-intel' }}");
     // The matrix comes from the plan job, which reads .github/release-targets.json.
     expect(parsed.jobs.package.strategy.matrix.include).toBe('${{ fromJSON(needs.plan.outputs.include) }}');
     expect(parsed.jobs.plan.steps.at(-1).run).toBe('node scripts/release-targets.mjs "$PLATFORMS"');
@@ -622,7 +627,7 @@ describe('cross-platform packaging targets', () => {
       'CFBundleShortVersionString: packageVersion',
       'CFBundleVersion: packageVersion',
       "LSApplicationCategoryType: 'public.app-category.developer-tools'",
-      "LSMinimumSystemVersion: '13.0'",
+      "LSMinimumSystemVersion: arch === 'x64' ? MONTEREY_MINIMUM : '13.0'",
       'NSScreenCaptureUsageDescription:',
       "path.join(resources, 'desktop', 'macos-desktop-addon.node')",
       "path.join(resources, 'desktop', 'libcos-desktop.dylib')",

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeArch, normalizePlatform, PLATFORM_INFO } from './packaging-targets.mjs';
+import { MONTEREY_MINIMUM } from './packaging-versions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -50,6 +51,7 @@ for (const arch of arches) {
     '--publish',
     'never'
   ];
+  if (platform === 'darwin' && arch === 'x64') builderArgs.push(`-c.mac.minimumSystemVersion=${MONTEREY_MINIMUM}`);
   if (dirOnly) builderArgs.push('--dir');
   run(node, builderArgs, { ...process.env, COS_PACKAGE_ARCH: arch });
   // A successful electron-builder exit only proves that an artifact was assembled. Exercise the

@@ -2,6 +2,9 @@ import { SUPPORTED_ARCHES, SUPPORTED_PLATFORMS } from './packaging-targets.mjs';
 
 export { SUPPORTED_ARCHES, SUPPORTED_PLATFORMS };
 
+// 这个分支仅为 Intel Monterey 更换隧道包。其他目标继续使用通用版本。
+export const MONTEREY_MINIMUM = '12.7.6';
+
 export const TUNNEL_CLIENT = Object.freeze({
   version: 'v0.0.21',
   targets: Object.freeze({
@@ -10,7 +13,7 @@ export const TUNNEL_CLIENT = Object.freeze({
       arm64: Object.freeze({ upstreamArch: 'arm64', sha256: '6cb625dbc7a9b0e5dc62e4844bd97f421dd88ec0bd135654c66abccd0aa01a5e' })
     }),
     darwin: Object.freeze({
-      x64: Object.freeze({ upstreamArch: 'amd64', sha256: '4aff53fb903374b83284657c39cf940e7cb9cfebfb7b2eb8c2e85da94c583770' }),
+      x64: Object.freeze({ version: 'v0.0.12', upstreamArch: 'amd64', sha256: '33de53aec680faafedc795f8f8268d6861577bddb871cb2d49529c91f88c2009' }),
       arm64: Object.freeze({ upstreamArch: 'arm64', sha256: '353a535d2513f599f9fe7897606e89b3248611453b30203ebddfb6e62fd4f58b' })
     }),
     linux: Object.freeze({
@@ -19,6 +22,12 @@ export const TUNNEL_CLIENT = Object.freeze({
     })
   })
 });
+
+export function tunnelClientFor(platform, arch) {
+  const target = TUNNEL_CLIENT.targets[platform]?.[arch];
+  if (!target) throw new Error(`No tunnel-client pin for ${platform}-${arch}`);
+  return { version: TUNNEL_CLIENT.version, ...target };
+}
 
 export const RIPGREP = Object.freeze({
   version: '15.2.0',

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { RIPGREP, TUNNEL_CLIENT } from './packaging-versions.mjs';
+import { RIPGREP, tunnelClientFor } from './packaging-versions.mjs';
 import { normalizeArch, normalizePlatform, PLATFORM_INFO } from './packaging-targets.mjs';
 
 const repository = path.resolve(import.meta.dirname, '..');
@@ -43,9 +43,9 @@ if (!/^\d+\.\d+\.\d+$/.test(expectedElectronVersion ?? '')) {
   throw new Error(`Electron must be pinned to an exact release version, got ${JSON.stringify(expectedElectronVersion)}`);
 }
 const suffix = PLATFORM_INFO[targetPlatform].executableSuffix;
-const tunnelTarget = TUNNEL_CLIENT.targets[targetPlatform][targetArch];
+const tunnelTarget = tunnelClientFor(targetPlatform, targetArch);
 const upstreamOs = PLATFORM_INFO[targetPlatform].upstreamOs;
-const tunnelLicenseStem = `tunnel-client-${TUNNEL_CLIENT.version}-${upstreamOs}-${tunnelTarget.upstreamArch}`;
+const tunnelLicenseStem = `tunnel-client-${tunnelTarget.version}-${upstreamOs}-${tunnelTarget.upstreamArch}`;
 const nativeDir = `${targetPlatform}-${targetArch}`;
 
 let resourcesDir;
@@ -132,7 +132,7 @@ if (extensionManifest.version !== expectedVersion) {
 }
 const tunnelVersion = readFileSync(path.join(resourcesDir, 'tunnel', 'VERSION'), 'utf8').trim();
 const rgVersion = readFileSync(path.join(resourcesDir, 'rg', 'VERSION'), 'utf8').trim();
-if (tunnelVersion !== TUNNEL_CLIENT.version) throw new Error(`Packaged tunnel-client ${tunnelVersion} != ${TUNNEL_CLIENT.version}`);
+if (tunnelVersion !== tunnelTarget.version) throw new Error(`Packaged tunnel-client ${tunnelVersion} != ${tunnelTarget.version}`);
 if (rgVersion !== RIPGREP.version) throw new Error(`Packaged ripgrep ${rgVersion} != ${RIPGREP.version}`);
 
 for (const packageName of readdirSync(path.join(resourcesDir, 'app.asar.unpacked', 'node_modules', '@img')).filter((name) => name.startsWith('sharp-'))) {
@@ -184,7 +184,7 @@ if (process.platform !== targetPlatform || process.arch !== targetArch) {
 }
 
 runExecutable(path.join(resourcesDir, 'rg', `rg${suffix}`), ['--version'], RIPGREP.version);
-runExecutable(path.join(resourcesDir, 'tunnel', `tunnel-client${suffix}`), ['--version'], TUNNEL_CLIENT.version.replace(/^v/, ''));
+runExecutable(path.join(resourcesDir, 'tunnel', `tunnel-client${suffix}`), ['--version'], tunnelTarget.version.replace(/^v/, ''));
 runExecutable(path.join(resourcesDir, 'tunnel', `cloudflared${suffix}`), ['--version']);
 const probe = String.raw`
 (async () => {
